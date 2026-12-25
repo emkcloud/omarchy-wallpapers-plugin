@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../components"
 import "../sections"
@@ -19,9 +20,9 @@ Item {
   id: help
 
   property string helpRoot: ""
-  property color foreground: Color.foreground
-  property color background: Color.background
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color background: Commons.Color.background
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.menuFamily
   // Project links from config.json (`repo`/`readme`/`issues`/`releases`), so
   // the Help resources and the feature button stay data-driven.

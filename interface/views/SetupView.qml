@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../components"
 import "../sections"
@@ -19,9 +20,9 @@ Item {
 
   property string settingsPath: ""
   property string settingsDir: ""
-  property color foreground: Color.foreground
-  property color background: Color.background
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color background: Commons.Color.background
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.menuFamily
   // Same master-pane width as the themes/help screens, so the sidebars line up.
   property real sidebarWidth: 0
@@ -134,7 +135,7 @@ Item {
     property int percent: 0
 
     readonly property bool critical: percent >= 90
-    readonly property color tint: usageCard.critical ? Color.urgent : setup.accent
+    readonly property color tint: usageCard.critical ? Commons.Color.urgent : setup.accent
     readonly property int pad: Style.space(12)
 
     implicitHeight: usageBody.implicitHeight + pad * 2

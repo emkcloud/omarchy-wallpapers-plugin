@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Global store pill: "<N> available | <M> installed | <F> favorites".
@@ -17,8 +18,8 @@ BorderSurface {
   property string limitReason: ""
   // Height of the sibling control to match (a Button's implicitHeight).
   property real controlHeight: 0
-  property color foreground: Color.foreground
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.family
 
   // The cap warning was clicked: jump to the caps in Setup → Download.

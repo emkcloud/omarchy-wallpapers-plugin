@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 
 // Running overlay: an opaque scrim with an accent spinner and a pulsing caption,
 // shown over a frame while an install/remove action runs. Shared by the themes
@@ -12,7 +13,7 @@ Rectangle {
   property string label: ""
   property color foreground: "white"
   property color background: "black"
-  property color accent: Color.accent
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.menuFamily
 
   visible: running

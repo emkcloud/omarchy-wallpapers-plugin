@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../js/Model.js" as Model
 
@@ -13,8 +14,8 @@ Item {
   id: view
 
   property var blocks: []
-  property color foreground: Color.foreground
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.menuFamily
 
   readonly property color dim: Qt.darker(foreground, 1.4)

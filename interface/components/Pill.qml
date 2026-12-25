@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Same anatomy as the `detail` pill in Ui/PanelHero.qml: transparent fill,
@@ -10,7 +11,7 @@ BorderSurface {
 
   property string label: ""
   property string glyph: ""
-  property color tint: Color.accent
+  property color tint: Commons.Color.accent
   property color fill: "transparent"
   property string fontFamily: Style.font.menuFamily
   // Sizing knobs so the same pill can shrink down to a grid thumbnail.

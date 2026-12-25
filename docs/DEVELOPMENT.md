@@ -336,6 +336,10 @@ Backspace is filter-only.
 
 ## Conventions
 
+- **Theme colors go through an alias.** Qt 6.12 (Omarchy 4.5 / 4.6+) adds a
+  `QtQuick.Color` type that shadows the `Color` singleton, so every file that
+  uses theme colors imports `qs.Commons as Commons` and writes
+  `Commons.Color.*` (keep plain `import qs.Commons` for the other singletons).
 - **UI language**: all user-facing strings are **English**. No i18n framework.
 - **Links are config, never hardcoded.** Every external URL lives in
   `config/config.json` `links` and is read through `pluginLinks` (the shipped

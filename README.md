@@ -35,7 +35,7 @@ and installs wallpapers natively into the active theme.
 
 ## Requirements
 
-- Omarchy Linux `4.0.4` or newer (Quickshell).
+- Omarchy Linux `4.6` or newer (Quickshell, Qt 6.12+).
 - Packages: `curl` and `jq` (installed by default in Omarchy).
 - The Omarchy wallpaper tools shipped with the desktop.
 
