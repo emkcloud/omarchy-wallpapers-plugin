@@ -374,6 +374,7 @@ Item {
                 color: setup.foreground
                 font.family: setup.fontFamily
                 font.pixelSize: Style.font.body
+                font.capitalization: Font.AllUppercase
                 elide: Text.ElideRight
               }
 

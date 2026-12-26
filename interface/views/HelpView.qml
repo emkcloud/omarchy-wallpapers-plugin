@@ -297,6 +297,7 @@ Item {
             color: help.foreground
             font.family: help.fontFamily
             font.pixelSize: Style.font.body
+            font.capitalization: Font.AllUppercase
             elide: Text.ElideRight
           }
 
