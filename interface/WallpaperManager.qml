@@ -1487,10 +1487,9 @@ Item {
   }
 
   // End-of-install random default (the custom screen's switch). Only the
-  // configured theme is touched: when it is the running one the background is
-  // set live, otherwise the pick is remembered per theme and the file is made
-  // sure to land on disk — exactly like `actionToggleDefault`, so a random
-  // default on another theme never replaces the current desktop background.
+  // configured theme is touched: the file is installed if missing, the theme is
+  // switched to via `set-default` when it is not running, and the pick becomes
+  // its default — exactly like `actionToggleDefault`.
   function applyCustomRandomDefault(theme) {
     if (theme === "" || customCatalogItems.length === 0) return
     // Pick among the wallpapers already installed for this theme, not the whole
@@ -2291,15 +2290,15 @@ Item {
     return null
   }
 
-  // True when the open theme is the one Omarchy is currently running. Only then
-  // does "set default" change the live background directly; on any other theme
-  // the choice is remembered per theme and applied when the user switches.
+  // True when the open theme is the one Omarchy is currently running. Setting a
+  // default on another theme switches Omarchy to it, so the live background only
+  // changes once that switch completes.
   readonly property bool browsingActiveTheme: themeName !== ""
     && root.activeThemeSlug !== ""
     && Model.normalizeSlug(themeName) === Model.normalizeSlug(root.activeThemeSlug)
 
-  // Whether `model` is the default of the open theme (live for the running
-  // theme, remembered otherwise).
+  // Whether `model` is the default of the open theme (catalog flag for the
+  // running theme, stored per-theme default otherwise).
   function isThemeDefault(model) {
     if (!model) return false
     if (browsingActiveTheme) return String(model.isDefault) === "1"

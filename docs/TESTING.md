@@ -103,10 +103,10 @@ report the rest.
 - [ ] The grid loads: preview thumbnail, uppercased name, "N collections · M wallpapers".
 - [ ] `Enter` / click opens a theme and the wallpapers header shows that theme's name.
 - [ ] `/` (or Tab) opens the search; typing filters; Backspace edits; `Esc` clears then closes.
-- [ ] `Tab` moves the focus from the theme list to the detail action row (accent ring), Left/Right walk Browse/Install/Shuffle/Uninstall/Custom, `Enter`/Space activate, and `Down`/`Tab` return to the list; `Esc` closes (or clears the filter) exactly as from the list.
-- [ ] Disabled actions are skipped by the focus: e.g. `Uninstall` when nothing is installed, `Install`/`Shuffle` when the theme is full.
+- [ ] `Tab` moves the focus from the theme list to the detail action row (accent ring), Left/Right walk Browse/Apply/Install/Shuffle/Uninstall/Custom, `Enter`/Space activate, and `Down`/`Tab` return to the list; `Esc` closes (or clears the filter) exactly as from the list.
+- [ ] Disabled actions are skipped by the focus: e.g. `Apply` when the theme is active, `Uninstall` when nothing is installed, `Install`/`Shuffle` when the theme is full.
 - [ ] `/` (or Up on the first theme) opens the search; `Tab` no longer does.
-- [ ] `f` shuffle installs 5 random wallpapers; `r` refresh; `i` install all; `u` uninstall all.
+- [ ] `t` applies the selected installed theme in Omarchy (the button reads `Active theme` and is disabled on the running theme); `f` shuffle installs 5 random wallpapers; `r` refresh; `i` install all; `u` uninstall all.
 - [ ] `?` opens Help; `s` opens Setup.
 - [ ] While a bulk action runs: the running overlay (opaque scrim + spinner) covers the screen, only `Esc` is accepted, and `Esc` stops it.
 
@@ -120,7 +120,7 @@ report the rest.
 - [ ] `Select all` / `Clear` fill and empty the selection; `Select all` respects the active filter.
 - [ ] Install / Uninstall act on the checks when any are set, else on the cursor tile.
 - [ ] The footer progress bar updates while installing/removing.
-- [ ] `Enter` / click opens the preview; `u` / Del removes; `d` sets default; `r` refreshes; Back returns to themes.
+- [ ] `Enter` / click opens the preview; `u` / Del removes; `d` sets default and switches Omarchy to that theme if another one is running; `r` refreshes; Back returns to themes.
 
 **D. Preview**
 
@@ -128,7 +128,7 @@ report the rest.
 - [ ] `h/l/j/k` or arrows walk the wallpapers; the filmstrip follows the selection.
 - [ ] Navigating never shows a blank frame (previous image stays until the next is ready).
 - [ ] Install is disabled when already installed and Uninstall when not; the state dot shows top-right.
-- [ ] `Enter` installs; `u` uninstalls (urgent tint); `d` / double-click toggles the default (`DEFAULT` pill).
+- [ ] `Enter` installs; `u` uninstalls (urgent tint); `d` / double-click toggles the default (`DEFAULT` pill) and switches Omarchy to that theme when it is not the running one.
 - [ ] `Download` opens `omarchy-file-select` (overlay hides), and the file is saved (numeric suffix on a name collision).
 - [ ] `Esc` returns to the grid; while an action runs only `Esc` (stops it) works and the running overlay is up.
 
@@ -147,7 +147,8 @@ report the rest.
 - [ ] Automatic rotation runs on the timer once enabled; "Rotate now" changes the background even with the switch off.
 - [ ] Sequential rotation resumes where it left off: switch to another Omarchy theme and back, and the next tick advances from the last file instead of jumping to the first.
 - [ ] Random rotation never repeats a wallpaper until the whole pool has been shown, then starts a new cycle (the current one is not repeated at the cycle boundary).
-- [ ] A default chosen on a theme that is *not* the running one is remembered and applied after switching to that theme.
+- [ ] A default chosen on a theme that is *not* the running one switches Omarchy to that theme and sets the image as its live default; pressing `d` again on the live default clears it.
+- [ ] Switching theme from the native Omarchy menu restores the plugin's remembered default or last rotated wallpaper (via `~/.local/state/omarchy/theme-backgrounds/`).
 
 **G. Custom install**
 
@@ -159,7 +160,7 @@ report the rest.
 - [ ] `s` / `?` from the custom screen open Setup / Help, and `Esc` / Back there return to the custom screen (not the theme list).
 - [ ] `Full collection` / a collection / `Shuffle` run the install with the running overlay; Esc cancels.
 - [ ] A collection install names the **collection** in the caption (`Downloading 250 wallpapers…`), while the footer bar stays **theme-wide** (`NAME · N/500`, climbing as the theme fills up).
-- [ ] With the switch on, an install (finished or stopped with Esc) also sets a random default **of the configured theme only** — live background when it is the running theme, otherwise remembered per theme; the switch state survives close/reopen.
+- [ ] With the switch on, an install (finished or stopped with Esc) also sets a random default **of the configured theme only**, switching to it and applying the live background when it is not running; the switch state survives close/reopen.
 - [ ] Card counts (`N installed`) refresh on their own after an install, including when stopped with Esc (no need to leave and re-enter).
 - [ ] `Select only` lands on the wallpapers grid of that theme; `Esc` there returns to the custom screen with its state (not to the theme list), while entering a theme from the list returns to the list.
 - [ ] `Refresh` reloads the custom catalog.

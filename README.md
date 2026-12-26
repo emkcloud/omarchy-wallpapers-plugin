@@ -29,6 +29,7 @@ and installs wallpapers natively into the active theme.
 - **Search** — a small search engine to filter themes and wallpapers.
 - **Favorites** — star a wallpaper once and install it in any theme, with a
   one-click install card.
+- **Theme switching** — apply the selected Omarchy theme straight from the Themes screen (`Apply theme` / `t`).
 - **Automatic rotation** — cycle the current theme's wallpapers on a schedule.
 - **Theme-aware UI** — colors, borders and rounding follow the active Omarchy
   theme.
@@ -109,8 +110,9 @@ tab-separated records on stdout that the QML parses into list models.
   with its wallpapers.
 - **Install / Remove** — files are downloaded atomically and verified with
   `sha256`.
-- **Set default** — downloads the file first if needed, then calls
-  `omarchy-theme-bg-set`.
+- **Set default** — downloads the file first if needed, synchronises Omarchy's
+  per-theme background state, calls `omarchy-theme-bg-set` on the running theme
+  or `omarchy-theme-set` to switch to another installed theme.
 - **Versioned CDN snapshot** — wallpapers come from a versioned CloudFront base.
 - **Caches** — the dataset and the big images are stored in
   `~/.cache/omarchy/<plugin-id>/`.

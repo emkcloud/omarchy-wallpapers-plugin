@@ -108,7 +108,7 @@ parses a stable, line-based protocol:
 | `catalog <theme>` | `TSV` wallpaper rows | `catalogProc` / `customCatalogProc` |
 | `limits` | `LIMITS\t<files>\t<bytes>` | `limitsProc` |
 | `warm` | `url\tpath` preview lines + `WARM` | `warmProc` |
-| `install` / `remove` / `set-default` / `random-install` | `PROGRESS\t…` per file | `actionProc` |
+| `install` / `remove` / `set-default` / `random-install` / `apply-theme` | `PROGRESS\t…` per file | `actionProc` |
 | `image` / `prewarm` | `url\tpath` | detail/preview/prewarm procs |
 
 `runAction(args)` is the single entry for mutating actions; it records
@@ -260,6 +260,10 @@ On `actionProc.onExited`:
   **before** `actionRunning` is cleared, so the spinner never blinks.
 - A custom action chains the random default **only if it completed**; a
   cancelled one shows "Stopping…" and leaves the user on the screen.
+- Theme switching (`apply-theme`, or `set-default` on another installed theme)
+  writes `~/.local/state/omarchy/theme-backgrounds/<theme>` and calls
+  `omarchy-theme-set`, so the native switcher restores the chosen wallpaper;
+  rotate, resume and unset-default keep that state file in sync too.
 
 ### Overlay captions
 
@@ -290,10 +294,10 @@ plugin is **aligned** to it — do not drift.
 
 This plugin is a fullscreen **overlay** (family A: `menu`, `clipboard`, `emojis`),
 not a bar-anchored panel (family B: `audio`, `network`): colors are
-`Color.menu.*`, padding is `Style.spacing.panelPadding`.
+`Commons.Color.menu.*`, padding is `Style.spacing.panelPadding`.
 
 - **One flat surface.** The card is a single `Ui/BorderSurface` filled with
-  `Color.menu.background`, `radius: Style.cornerRadius`, `padding:
+  `Commons.Color.menu.background`, `radius: Style.cornerRadius`, `padding:
   Style.spacing.panelPadding`, `borderSpec: Border.surfaceSpec("menu", …)`
   (never `border.color` — the spec carries the Hyprland gradient and per-side
   widths). No header/footer bars, no per-region fills: separation is
@@ -401,6 +405,10 @@ Backspace is filter-only.
     user had to force-close the overlay). Keep a `leafReturnStack`: each leaf
     pushes its origin and Esc pops one step, retracing the whole sequence
     (`themes → setup → help → Esc → setup → Esc → themes`).
+14. A `Timer` declared inside a `Loader`-mounted view is not visible to the panel
+    that calls it: `triggerAddSource()` referenced `addSourceReset`, which lived
+    in `ThemeSelectionView.qml`, so the "COMING SOON" label could stay stuck.
+    Keep timers used by the panel in `WallpaperManager.qml`.
 
 ## Testing
 
