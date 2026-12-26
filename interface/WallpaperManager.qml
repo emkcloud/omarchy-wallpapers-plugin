@@ -60,6 +60,7 @@ Item {
     issues: "https://github.com/emkcloud/omarchy-wallpapers-plugin/issues",
     releases: "https://github.com/emkcloud/omarchy-wallpapers-plugin/releases",
     marketplace: "https://plugins.omarchy.org/plugin.html?id=emkcloud.wallpaper-manager",
+    themeMarketplace: "https://themes.omarchy.org",
     wallpapersReleases: "https://github.com/emkcloud/omarchy-wallpapers/releases",
     database: ""
   })
@@ -171,6 +172,7 @@ Item {
   readonly property string pluginIssuesUrl: String(pluginLinks.issues || "")
   readonly property string wallpapersReleasesUrl: String(pluginLinks.wallpapersReleases || "")
   readonly property string marketplaceUrl: String(pluginLinks.marketplace || "")
+  readonly property string themeMarketplaceUrl: String(pluginLinks.themeMarketplace || "https://themes.omarchy.org")
 
   // Setup screen settings: persisted per plugin id under the user config, so
   // the official and developer installs never share them. `pluginId` is known
@@ -234,6 +236,7 @@ Item {
   // and on the catalog (an action changes `installed` in place). One pass over
   // the selection, so "Select all" on a big grid stays cheap.
   readonly property var wallpapersSelectionState: {
+    if (!currentThemePresent) return { installable: false, removable: false }
     var rev = selectionRevision + wallpapersRevision
     var names = checkedCount > 0 ? checkedFilenames() : cursorFilenames()
     // One pass over the model to build filename -> installed, so a large
@@ -257,7 +260,8 @@ Item {
   // Mark (star/unstar) needs a target: a checked selection or the cursor tile.
   // On an empty grid (e.g. the Favorites filter with no stars) it is disabled,
   // exactly like Install/Uninstall.
-  readonly property bool wallpapersCanFavorite: checkedCount > 0 || currentItem() !== null
+  readonly property bool wallpapersCanFavorite: currentThemePresent
+    && (checkedCount > 0 || currentItem() !== null)
   // Set while a selection-based install/remove runs: the checks are cleared when
   // it finishes (not before, so the grid keeps showing what was acted on).
   property bool actionClearsChecks: false
@@ -387,6 +391,17 @@ Item {
     if (!url) return
     Qt.openUrlExternally(String(url))
     close()
+  }
+
+  // Official Omarchy theme page for a catalog theme (e.g. a theme no longer
+  // bundled with Omarchy, like osaka-jade), so "Install first" sends the user
+  // to the exact place where the theme can be installed.
+  function openThemeMarketplace(theme) {
+    var slug = String(theme || "").trim()
+    if (slug === "") return
+    var base = String(themeMarketplaceUrl || "").replace(/\/+$/, "")
+    if (base === "") return
+    openExternalUrl(base + "/themes/" + encodeURIComponent(slug))
   }
   readonly property string versionedName: pluginVersion !== ""
     ? "Wallpaper manager " + pluginVersion
@@ -668,7 +683,8 @@ Item {
     var rows = []
     for (var i = 0; i < wallpapersModel.count; i++) rows.push(wallpapersModel.get(i))
     var opts = Model.collectionOptions(rows)
-    opts.splice(1, 0, { value: Model.favoritesFilter(), label: "Favorites" })
+    if (currentThemePresent)
+      opts.splice(1, 0, { value: Model.favoritesFilter(), label: "Favorites" })
     return opts
   }
 
@@ -696,10 +712,17 @@ Item {
   }
 
   // Whether the highlighted theme is actually installed in Omarchy. When it is
-  // not, installing its wallpapers is impossible, so the detail pane swaps the
-  // Install buttons for a "Theme not installed" hint.
+  // not, every action that writes wallpapers or changes Omarchy is disabled.
   readonly property bool selectedThemePresent: {
     var theme = selectedTheme
+    return theme ? String(theme.themePresent) !== "0" : false
+  }
+
+  // Whether the theme open in the Wallpapers/Preview screens is installed in
+  // Omarchy. A missing theme is read-only: browsing and Download stay available,
+  // all other actions are visible but disabled.
+  readonly property bool currentThemePresent: {
+    var theme = themeByName(themeName)
     return theme ? String(theme.themePresent) !== "0" : false
   }
 
@@ -1077,7 +1100,14 @@ Item {
   // search field opens the editor; leaving it closes the editor.
   function moveFilterField(dir) {
     if (!filterRowFocused) return
-    var next = Math.max(0, Math.min(3, filterFocus + dir))
+    var next = filterFocus
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var candidate = Math.max(0, Math.min(3, next + dir))
+      if (candidate === next) return
+      next = candidate
+      // Select all / Clear are disabled for a missing theme: skip them.
+      if (currentThemePresent || (next !== 2 && next !== 3)) break
+    }
     if (next === filterFocus) return
     filterFocus = next
     searching = next === 1
@@ -1297,17 +1327,17 @@ Item {
   readonly property bool randomDefaultOnInstall: settings.randomDefaultOnInstall
 
   function takeCustomCursor(index) {
-    if (view !== "custom") return
+    if (view !== "custom" || !customThemePresent) return
     customSelection = index
   }
 
   function toggleRandomDefaultOnInstall() {
-    if (view !== "custom") return
+    if (view !== "custom" || !customThemePresent) return
     settings.randomDefaultOnInstall = !settings.randomDefaultOnInstall
   }
 
   function customRowFocused(index) {
-    return view === "custom" && customSelection === index
+    return view === "custom" && customThemePresent && customSelection === index
   }
 
   function openCustomInstall() {
@@ -1420,12 +1450,12 @@ Item {
   }
 
   function moveCustomCursor(dir) {
-    if (view !== "custom") return
+    if (view !== "custom" || !customThemePresent) return
     customSelection = Math.max(0, Math.min(customSwitchRow, customSelection + dir))
   }
 
   function activateCustom() {
-    if (view !== "custom") return
+    if (view !== "custom" || !customThemePresent) return
     if (customSelection >= customSwitchRow) {
       settings.randomDefaultOnInstall = !settings.randomDefaultOnInstall
       return
@@ -1440,7 +1470,7 @@ Item {
   }
 
   function executeCustomRow(row) {
-    if (actionRunning) return
+    if (actionRunning || !customThemePresent) return
     var theme = customThemeName
     if (theme === "") return
     // The switch remembers whether to pick a random default once the install
@@ -1457,7 +1487,7 @@ Item {
 
   // Footer "Install": runs the highlighted choice (same as Enter on the card).
   function executeCustomInstall() {
-    if (view !== "custom" || actionRunning) return
+    if (view !== "custom" || actionRunning || !customThemePresent) return
     if (customSelection >= customSwitchRow) return
     var row = customRows[customSelection]
     if (!row) return
@@ -1469,7 +1499,7 @@ Item {
   // Footer "Uninstall": removes the highlighted scope — the whole theme on Full
   // collections, just the collection otherwise.
   function executeCustomRemove() {
-    if (view !== "custom" || actionRunning) return
+    if (view !== "custom" || actionRunning || !customThemePresent) return
     if (!customCanRemove) return
     var row = customSelectedRow
     if (!row || customThemeName === "") return
@@ -1491,7 +1521,7 @@ Item {
   // switched to via `set-default` when it is not running, and the pick becomes
   // its default — exactly like `actionToggleDefault`.
   function applyCustomRandomDefault(theme) {
-    if (theme === "" || customCatalogItems.length === 0) return
+    if (theme === "" || customCatalogItems.length === 0 || !customThemePresent) return
     // Pick among the wallpapers already installed for this theme, not the whole
     // catalogue: the closing default must be a file the install just put on
     // disk. Picking from the full catalogue could download an extra wallpaper
@@ -2215,6 +2245,7 @@ Item {
   }
 
   function toggleWallpaperCheck(filename) {
+    if (!currentThemePresent) return
     var key = String(filename)
     if (checkedWallpapers[key]) delete checkedWallpapers[key]
     else checkedWallpapers[key] = true
@@ -2240,6 +2271,7 @@ Item {
   // Check every row the grid is currently showing (so an active filter narrows
   // "Select all" to the visible results).
   function selectAllWallpapers() {
+    if (!currentThemePresent) return
     for (var i = 0; i < activeWallpapersModel.count; i++) {
       var row = activeWallpapersModel.get(i)
       if (row) checkedWallpapers[String(row.filename)] = true
@@ -2341,7 +2373,7 @@ Item {
   // whole group is cleared; otherwise the whole group is starred. With no
   // selection this is just the cursor tile.
   function toggleFavoriteTargets() {
-    if (actionRunning) return
+    if (actionRunning || !currentThemePresent) return
     // A star toggle driven by the checks consumes them, like an install does:
     // the user selected a set, acted on it, and starts fresh.
     var hadSelection = checkedFilenames().length > 0
@@ -2417,7 +2449,7 @@ Item {
   }
 
   function actionInstall() {
-    if (actionRunning) return
+    if (actionRunning || !currentThemePresent) return
     // Same gate as the footer button: nothing to install in the selection.
     if (view === "wallpapers" && !wallpapersCanInstall) return
     // Any checked wallpaper wins on the grid: install the whole selection (the
@@ -2445,7 +2477,7 @@ Item {
   }
 
   function actionRemove() {
-    if (actionRunning) return
+    if (actionRunning || !currentThemePresent) return
     // Same gate as the footer button: nothing to remove in the selection.
     if (view === "wallpapers" && !wallpapersCanRemove) return
     var checks = view === "wallpapers" ? checkedFilenames() : []
@@ -2470,7 +2502,7 @@ Item {
   // is currently running); already the live default → clear it back to the
   // theme's own background.
   function actionToggleDefault() {
-    if (actionRunning) return
+    if (actionRunning || !currentThemePresent) return
     var item = currentItem()
     if (!item) return
     if (browsingActiveTheme && String(item.isDefault) === "1") {
@@ -2502,6 +2534,7 @@ Item {
   }
 
   function actionInstallAll() {
+    if (!currentThemePresent) return
     busy = true
     setStatus("Installing all of theme " + themeName + "…")
     runAction(["install", themeName])
@@ -2511,7 +2544,7 @@ Item {
   // Blocked while a storage cap is reached (the banner flags it).
   function actionInstallTheme() {
     var theme = selectedTheme
-    if (!theme || storageLimitReached) return
+    if (!theme || !selectedThemePresent || storageLimitReached) return
     busy = true
     setStatus("Installing all of " + theme.name + "…")
     runAction(["install", theme.name])
@@ -2521,7 +2554,7 @@ Item {
   // comes from Setup (default 5, range 1-50).
   function actionRandomInstall() {
     var theme = selectedTheme
-    if (!theme || storageLimitReached) return
+    if (!theme || !selectedThemePresent || storageLimitReached) return
     var count = Math.max(1, Math.min(50, settings.shuffleCount))
     busy = true
     setStatus("Shuffling in " + count + " wallpapers of " + theme.name + "…")
@@ -2529,6 +2562,7 @@ Item {
   }
 
   function actionRemoveAll() {
+    if (!currentThemePresent) return
     busy = true
     setStatus("Removing all of theme " + themeName + "…")
     runAction(["remove", themeName])
@@ -2537,7 +2571,7 @@ Item {
   // Remove every installed wallpaper of the highlighted theme (themes screen).
   function actionRemoveThemeAll() {
     var theme = selectedTheme
-    if (!theme) return
+    if (!theme || !selectedThemePresent) return
     busy = true
     setStatus("Removing all of " + theme.name + "…")
     runAction(["remove", theme.name])
@@ -3669,8 +3703,10 @@ Item {
           }
           else if (root.view === "custom") {
             // Tab jumps between the option list and the trailing switch.
-            root.customSelection = root.customSelection >= root.customSwitchRow
-              ? 0 : root.customSwitchRow
+            if (root.customThemePresent) {
+              root.customSelection = root.customSelection >= root.customSwitchRow
+                ? 0 : root.customSwitchRow
+            }
           }
           else if (root.filterRowFocused) root.moveFilterField(direction)
           else if (root.view === "wallpapers" && !root.searching) root.startSearch()
@@ -3919,6 +3955,8 @@ Item {
           wallpapersInstallEnabled: root.wallpapersCanInstall
           wallpapersRemoveEnabled: root.wallpapersCanRemove
           wallpapersFavoriteEnabled: root.wallpapersCanFavorite
+          themePresent: root.view === "custom"
+            ? root.customThemePresent : root.currentThemePresent
           storageLimitReached: root.storageLimitReached
           currentInstalled: root.currentInstalled
           sidebarWidth: root.themePaneWidth

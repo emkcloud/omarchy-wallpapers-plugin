@@ -340,6 +340,17 @@ Backspace is filter-only.
 
 ## Conventions
 
+- **A missing Omarchy theme is read-only.** When `themePresent` is false,
+  browsing, Preview navigation and Download stay available. In the Themes detail
+  Apply/Install/Shuffle/Uninstall are hidden; Custom Install, Browse and the
+  `Theme not found` button (which opens Custom Install) stay usable. Inside Custom Install (and in Wallpapers/Preview) every action that
+  writes wallpapers or changes Omarchy (choices, switch, default, favorite,
+  Install/Uninstall, selection) stays **visible but disabled**, and its
+  shortcuts are no-ops; a final **Install first** button links to the theme's
+  page on `links.themeMarketplace` (`https://themes.omarchy.org`). `manager.sh`
+  enforces the same boundary with
+  `require_installed_theme`, so a stale UI or direct call cannot
+  install/default/remove wallpapers for a theme Omarchy does not have.
 - **Theme colors go through an alias.** Qt 6.12 (Omarchy 4.5 / 4.6+) adds a
   `QtQuick.Color` type that shadows the `Color` singleton, so every file that
   uses theme colors imports `qs.Commons as Commons` and writes

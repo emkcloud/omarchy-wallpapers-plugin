@@ -89,6 +89,8 @@ Item {
       spacing: Style.spacing.controlGap
 
       Button {
+        enabled: manager.currentThemePresent
+        opacity: enabled ? 1 : 0.4
         text: "Select all"
         bordered: true
         foreground: manager.foreground
@@ -109,6 +111,8 @@ Item {
       }
 
       Button {
+        enabled: manager.currentThemePresent
+        opacity: enabled ? 1 : 0.4
         text: "Clear"
         bordered: true
         foreground: manager.foreground
@@ -283,7 +287,8 @@ Item {
             Math.min(Style.space(16), preview.width * 0.075)))
           readonly property int starSize: Math.round(disc * 0.7)
 
-          visible: manager.isWallpaperFavorite(tile.model.filename)
+          visible: manager.currentThemePresent
+            && manager.isWallpaperFavorite(tile.model.filename)
           anchors.top: parent.top
           anchors.topMargin: manager.tileInset + Style.space(8)
           anchors.right: installedDisc.left
@@ -331,6 +336,7 @@ Item {
             Math.min(Style.space(16), preview.width * 0.075)))
           readonly property int ring: Math.round(disc * 0.22)
 
+          visible: manager.currentThemePresent
           anchors.top: parent.top
           anchors.topMargin: manager.tileInset + Style.space(8)
           anchors.right: parent.right
@@ -362,7 +368,7 @@ Item {
 
           readonly property bool checked: manager.isWallpaperChecked(tile.model.filename)
 
-          visible: checked || tileCard.hasCursor
+          visible: manager.currentThemePresent && (checked || tileCard.hasCursor)
           anchors.top: parent.top
           anchors.topMargin: manager.tileInset + Style.space(8)
           anchors.left: parent.left

@@ -179,17 +179,6 @@ Item {
       // Status captions live outside the centred info block, so appearing or
       // disappearing never shifts it. The catalog-loading caption lives on the
       // right pane, next to the option cards it gates.
-      Text {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: manager.contentMargin
-        visible: !manager.customLoading && manager.customThemePresent === false
-        textFormat: Text.PlainText
-        text: "Theme not installed in Omarchy — install it first."
-        color: manager.urgent
-        font.family: manager.fontFamily
-        font.pixelSize: Style.font.bodySmall
-      }
     }
 
     // Right rule of the preview column, continuing the other screens' divider.
@@ -216,7 +205,7 @@ Item {
         anchors.right: parent.right
         anchors.leftMargin: manager.contentMargin
         anchors.rightMargin: manager.contentMargin
-        anchors.bottom: switchCard.top
+        anchors.bottom: themeInstallBar.top
         anchors.bottomMargin: Style.space(16)
         clip: true
         spacing: Style.space(8)
@@ -224,6 +213,8 @@ Item {
         // three catalog-independent cards made the collection cards pop in
         // later, shifting whatever the user was about to click.
         visible: manager.customCatalogReady
+        // Missing Omarchy theme: choices stay visible but dimmed and unusable.
+        opacity: manager.customThemePresent ? 1 : 0.4
         model: manager.customRows
         currentIndex: Math.min(manager.customSelection, count - 1)
         onCurrentIndexChanged: if (currentIndex >= 0)
@@ -334,12 +325,15 @@ Item {
           }
 
           HoverHandler {
-            cursorShape: Qt.PointingHandCursor
-            onHoveredChanged: optionCard.hovered = hovered
+            enabled: manager.customThemePresent
+            cursorShape: manager.customThemePresent
+              ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onHoveredChanged: optionCard.hovered = manager.customThemePresent && hovered
           }
           // A single click only moves the selection; Enter / Space / `i` or a
-          // double click runs the choice.
+          // double click runs the choice. Disabled for a missing Omarchy theme.
           TapHandler {
+            enabled: manager.customThemePresent
             onTapped: manager.takeCustomCursor(index)
             onDoubleTapped: {
               manager.takeCustomCursor(index)
@@ -362,6 +356,97 @@ Item {
         font.pixelSize: Style.font.bodySmall
       }
 
+      // Missing Omarchy theme: a final action above the switch, linking to the
+      // official theme page so it can be installed first.
+      Item {
+        id: themeInstallBar
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: switchCard.top
+        height: installFirstCard.visible
+          ? installFirstCard.height + Style.space(16) : 0
+
+        // Same card anatomy as the option rows above, but active: outline
+        // radio dot, "Install first" title and the official-page caption.
+        Item {
+          id: installFirstCard
+
+          visible: !manager.customLoading && manager.customThemePresent === false
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.leftMargin: manager.contentMargin
+          anchors.rightMargin: manager.contentMargin
+          anchors.top: parent.top
+          height: Style.space(62)
+          property bool hovered: false
+
+          BorderSurface {
+            anchors.fill: parent
+            radius: Style.cornerRadius
+            color: installFirstCard.hovered
+              ? Style.hoverFillFor(manager.foreground, manager.accent)
+              : Util.alpha(manager.foreground, 0.05)
+            borderSpec: installFirstCard.hovered
+              ? Border.controlSpec("hover-cursor", manager.foreground, manager.accent)
+              : Border.none()
+          }
+
+          Rectangle {
+            id: installFirstDot
+
+            anchors.left: parent.left
+            anchors.leftMargin: Style.space(14)
+            anchors.verticalCenter: parent.verticalCenter
+            width: Style.space(14)
+            height: width
+            radius: width / 2
+            color: "transparent"
+            border.width: Math.max(1, Style.normalBorderWidth)
+            border.color: installFirstCard.hovered
+              ? manager.accent
+              : Util.alpha(manager.foreground, 0.5)
+          }
+
+          Column {
+            anchors.left: installFirstDot.right
+            anchors.leftMargin: Style.space(12)
+            anchors.right: parent.right
+            anchors.rightMargin: Style.space(14)
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.space(2)
+
+            Text {
+              width: parent.width
+              textFormat: Text.PlainText
+              text: "Install first"
+              color: manager.foreground
+              font.family: manager.fontFamily
+              font.pixelSize: Style.font.subtitle
+              elide: Text.ElideRight
+            }
+
+            Text {
+              width: parent.width
+              textFormat: Text.PlainText
+              text: "View the official theme page"
+              color: manager.dim
+              font.family: manager.fontFamily
+              font.pixelSize: Style.font.bodySmall
+              elide: Text.ElideRight
+            }
+          }
+
+          HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+            onHoveredChanged: installFirstCard.hovered = hovered
+          }
+          TapHandler {
+            onTapped: manager.openThemeMarketplace(manager.customThemeName)
+          }
+        }
+      }
+
       // Default-at-end switch, pinned to the bottom of the column.
       Item {
         id: switchCard
@@ -374,6 +459,7 @@ Item {
         // Standard margin before the footer separator line.
         anchors.bottomMargin: manager.contentMargin
         height: Style.space(58)
+        opacity: manager.customThemePresent ? 1 : 0.4
         readonly property bool focused: manager.customRowFocused(manager.customSwitchRow)
         property bool hovered: false
 
@@ -408,6 +494,7 @@ Item {
           anchors.right: parent.right
           anchors.rightMargin: Style.space(14)
           anchors.verticalCenter: parent.verticalCenter
+          enabled: manager.customThemePresent
           checked: manager.randomDefaultOnInstall
           foreground: manager.foreground
           accent: manager.accent
@@ -415,10 +502,12 @@ Item {
         }
 
         HoverHandler {
-          cursorShape: Qt.PointingHandCursor
-          onHoveredChanged: switchCard.hovered = hovered
+          cursorShape: manager.customThemePresent
+            ? Qt.PointingHandCursor : Qt.ArrowCursor
+          onHoveredChanged: switchCard.hovered = manager.customThemePresent && hovered
         }
         TapHandler {
+          enabled: manager.customThemePresent
           onTapped: {
             manager.takeCustomCursor(manager.customSwitchRow)
             manager.toggleRandomDefaultOnInstall()

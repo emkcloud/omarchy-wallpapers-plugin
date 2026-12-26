@@ -367,7 +367,7 @@ Item {
       readonly property int disc: Math.round(Style.space(18))
       readonly property int starSize: Math.round(disc * 0.7)
 
-      visible: manager.currentIsFavorite
+      visible: manager.currentThemePresent && manager.currentIsFavorite
       anchors.top: parent.top
       anchors.topMargin: Style.space(12)
       anchors.right: previewInstalledDisc.left
@@ -414,6 +414,7 @@ Item {
       readonly property int disc: Math.round(Style.space(18))
       readonly property int ring: Math.round(Style.space(4))
 
+      visible: manager.currentThemePresent
       anchors.top: parent.top
       anchors.topMargin: Style.space(12)
       anchors.right: parent.right

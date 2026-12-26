@@ -119,6 +119,7 @@ Item {
               width: Style.space(72)
               height: Style.space(48)
               inset: Style.space(2)
+              opacity: String(themeRow.model.themePresent) === "0" ? 0.55 : 1
               source: themeRow.model.preview
             }
 
@@ -129,6 +130,9 @@ Item {
               anchors.rightMargin: Style.space(10)
               anchors.verticalCenter: parent.verticalCenter
               spacing: Style.space(2)
+              // A theme Omarchy does not have installed is read-only: dim its
+              // title/status so the "theme not found" row reads as inactive.
+              opacity: String(themeRow.model.themePresent) === "0" ? 0.55 : 1
 
               Text {
                 width: parent.width
@@ -156,6 +160,7 @@ Item {
             Rectangle {
               id: themeDot
 
+              visible: String(themeRow.model.themePresent) !== "0"
               anchors.right: parent.right
               anchors.rightMargin: Style.space(12)
               anchors.verticalCenter: parent.verticalCenter
@@ -628,42 +633,19 @@ Item {
               }
             }
 
-            // The Omarchy theme is not installed: installing its
-            // wallpapers is impossible, so show a non-interactive
-            // info badge (no hover, no tooltip, no action).
-            BorderSurface {
+            // The Omarchy theme is not installed: same-height button that opens
+            // Custom Install, where the "Install first" card links to the
+            // theme's official page. No wallpaper action is available here.
+            Button {
               visible: !manager.selectedThemePresent
-              width: badgeRow.implicitWidth + leftPadding + rightPadding
+              text: "Theme not found"
+              iconText: "󰀪"
               height: manager.actionButtonHeight
-              radius: Style.cornerRadius
-              color: "transparent"
-              borderSpec: Border.controlSpec("normal", manager.foreground, manager.accent)
-              leftPadding: Style.spacing.controlPaddingX
-              rightPadding: Style.spacing.controlPaddingX
-
-              Row {
-                id: badgeRow
-                anchors.centerIn: parent
-                spacing: Style.spacing.controlGap
-
-                Text {
-                  textFormat: Text.PlainText
-                  text: "󰀪"
-                  color: manager.foreground
-                  font.family: manager.fontFamily
-                  font.pixelSize: Style.font.icon
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Text {
-                  textFormat: Text.PlainText
-                  text: "Theme not found"
-                  color: manager.foreground
-                  font.family: manager.fontFamily
-                  font.pixelSize: Style.font.body
-                  anchors.verticalCenter: parent.verticalCenter
-                }
-              }
+              bordered: true
+              foreground: manager.foreground
+              accent: manager.accent
+              fontFamily: manager.fontFamily
+              onClicked: manager.openCustomInstall()
             }
           }
         }

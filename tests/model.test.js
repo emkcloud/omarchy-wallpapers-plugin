@@ -315,6 +315,8 @@ test("themeStatusLabel matches the tile caption", () => {
   assert.equal(Model.themeStatusLabel({ count: 250, installed: 250 }), "250 · installed");
   assert.equal(Model.themeStatusLabel({ count: 250, installed: 5 }), "5/250 installed");
   assert.equal(Model.themeStatusLabel({ count: 250, installed: 0 }), "250 · available");
+  assert.equal(Model.themeStatusLabel({ count: 750, installed: 0, themePresent: "0" }), "750 · theme not found");
+  assert.equal(Model.themeStatusLabel({ count: 750, installed: 0, themePresent: "1" }), "750 · available");
   assert.equal(Model.themeStatusLabel(null), "");
 });
 

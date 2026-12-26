@@ -343,6 +343,8 @@ function themeState(item) {
 // Short caption under the theme name: "250 · installed" / "12/250 installed".
 function themeStatusLabel(item) {
   if (!item) return ""
+  if (String(item.themePresent === undefined ? "1" : item.themePresent) === "0")
+    return String(item.count || 0) + " · theme not found"
   var state = themeState(item)
   if (state === "partial") return item.installed + "/" + item.count + " installed"
   return String(item.count || 0) + " · " + (state === "installed" ? "installed" : "available")

@@ -173,6 +173,20 @@ report the rest.
 - [ ] Install a theme's wallpapers into a theme that is **not** the running one, then watch `~/.cache/omarchy/image-selector/*.jpg` grow while the plugin sits idle: the native picker thumbnail warm runs detached after the install.
 - [ ] Stop a bulk install with `Esc` at, say, half: the files already on disk still get their thumbnails (the cancel trap warms `WARM_THEME`), and opening `omarchy-theme-bg-switcher` on that theme is fast.
 
+**I. Missing Omarchy theme (read-only)**
+
+Use a catalog theme Omarchy does not have installed (e.g. `osaka-jade` on a fresh 4.6 with `jade-horse`) or temporarily hide a theme directory.
+
+- [ ] Themes list: the missing theme's row shows `<count> · theme not found` instead of `available`; thumbnail, title and status are dimmed (inactive) and the status dot is hidden.
+- [ ] Themes: Apply theme, Install (ALL), Shuffle and Uninstall are hidden; Browse and Custom Install stay visible and enabled; the `Theme not found` button is shown and opens Custom Install (with its `Install first` card).
+- [ ] Keyboard shortcuts `t`, `i`, `f`, `u`, `c` on that theme do nothing; Tab/arrows skip the disabled theme actions.
+- [ ] Wallpapers/Preview: Mark, Select all, Clear, Install and Uninstall are visible but dimmed/disabled; `space`/`i`/`u`/`d` and double-click default do nothing; the selection checkbox and both favorite/installed badges are hidden on tiles and preview; the collection dropdown has no Favorites entry.
+- [ ] Wallpapers footer hints for a missing theme show only `enter browse`, `/ search`, `esc back` (no `space select` / `f favorite`); Preview shows only `esc back`; Custom Install shows only `b browse` / `esc back`.
+- [ ] `Download` in Preview still works (it only saves a file through the file picker).
+- [ ] Custom Install opens and stays consultable: option cards, random-default switch and footer Install/Uninstall are dimmed/disabled; clicking/hovering cards or using arrows/Tab does not move the focus (no radio dot/ring) and `i`/`u`/Enter/Space on the switch do nothing; the final **Install first** card (same anatomy as the option cards, active) opens the theme's official Omarchy theme page (`https://themes.omarchy.org/themes/<theme>`) in the browser; `Esc` goes back.
+- [ ] The running Omarchy theme and its background are untouched, and `~/.local/state/omarchy/theme-backgrounds/` gets no entry for the missing theme.
+- [ ] Direct CLI `manager.sh set-default` / `apply-theme` / `remove` / `unset-default` on the missing theme refuse with "Theme '<name>' is not installed in Omarchy. Install it first." (or the apply-theme message).
+
 ## Not covered (yet)
 
 - `scripts/manager.sh` beyond `bash -n`: there is no integration test (it needs

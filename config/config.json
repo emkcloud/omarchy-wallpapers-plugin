@@ -13,6 +13,7 @@
     "issues": "https://github.com/emkcloud/omarchy-wallpapers-plugin/issues",
     "releases": "https://github.com/emkcloud/omarchy-wallpapers-plugin/releases",
     "marketplace": "https://plugins.omarchy.org/plugin.html?id=emkcloud.wallpaper-manager",
+    "themeMarketplace": "https://themes.omarchy.org",
     "wallpapersReleases": "https://github.com/emkcloud/omarchy-wallpapers/releases"
   }
 }

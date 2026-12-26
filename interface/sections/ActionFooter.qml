@@ -35,6 +35,9 @@ Column {
   property bool wallpapersRemoveEnabled: true
   // Whether there is a target to star/unstar (a selection or the cursor tile).
   property bool wallpapersFavoriteEnabled: true
+  // False when the open theme is not installed in Omarchy: every action stays
+  // visible but disabled, while browsing and Download remain available.
+  property bool themePresent: true
 
   // x / width of the top rule, computed by the panel so it bleeds to the card
   // edges (the footer itself is inset by the card padding).
@@ -317,11 +320,15 @@ Column {
       // `&nbsp;` (not plain spaces: StyledText collapses runs of them).
       text: footer.actionRunning
         ? footer.keyHint("esc", "stop")
-        : footer.keyHint("enter", "browse")
-          + "&nbsp;&nbsp;" + footer.keyHint("space", "select")
-          + "&nbsp;&nbsp;" + footer.keyHint("f", "favorite")
-          + "&nbsp;&nbsp;" + footer.keyHint("/", "search")
-          + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
+        : footer.themePresent
+          ? footer.keyHint("enter", "browse")
+            + "&nbsp;&nbsp;" + footer.keyHint("space", "select")
+            + "&nbsp;&nbsp;" + footer.keyHint("f", "favorite")
+            + "&nbsp;&nbsp;" + footer.keyHint("/", "search")
+            + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
+          : footer.keyHint("enter", "browse")
+            + "&nbsp;&nbsp;" + footer.keyHint("/", "search")
+            + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
       color: footer.dim
       font.family: footer.fontFamily
       font.pixelSize: Style.font.caption
@@ -362,7 +369,7 @@ Column {
       Button {
         id: previewInstall
 
-        enabled: !footer.actionRunning && !footer.currentInstalled
+        enabled: !footer.actionRunning && footer.themePresent && !footer.currentInstalled
         opacity: enabled ? 1 : 0.4
         text: "Install"
         iconText: "󰮏"
@@ -380,7 +387,7 @@ Column {
       Button {
         text: "Uninstall"
         iconText: "󰩺"
-        enabled: !footer.actionRunning && footer.currentInstalled
+        enabled: !footer.actionRunning && footer.themePresent && footer.currentInstalled
         opacity: enabled ? 1 : 0.4
         bordered: true
         foreground: footer.urgent
@@ -436,11 +443,13 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       textFormat: Text.StyledText
       // `&nbsp;` (not plain spaces: StyledText collapses runs of them).
-      text: footer.keyHint("enter", "install")
-        + "&nbsp;&nbsp;" + footer.keyHint("d", "default")
-        + "&nbsp;&nbsp;" + footer.keyHint("f", "favorite")
-        + "&nbsp;&nbsp;" + footer.keyHint("u", "uninstall")
-        + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
+      text: footer.themePresent
+        ? footer.keyHint("enter", "install")
+          + "&nbsp;&nbsp;" + footer.keyHint("d", "default")
+          + "&nbsp;&nbsp;" + footer.keyHint("f", "favorite")
+          + "&nbsp;&nbsp;" + footer.keyHint("u", "uninstall")
+          + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
+        : footer.keyHint("esc", "back")
       color: footer.dim
       font.family: footer.fontFamily
       font.pixelSize: Style.font.caption
@@ -736,10 +745,13 @@ Column {
       textFormat: Text.StyledText
       text: footer.actionRunning
         ? footer.keyHint("esc", "stop")
-        : footer.keyHint("i", "install")
-          + "&nbsp;&nbsp;" + footer.keyHint("u", "uninstall")
-          + "&nbsp;&nbsp;" + footer.keyHint("b", "browse")
-          + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
+        : footer.themePresent
+          ? footer.keyHint("i", "install")
+            + "&nbsp;&nbsp;" + footer.keyHint("u", "uninstall")
+            + "&nbsp;&nbsp;" + footer.keyHint("b", "browse")
+            + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
+          : footer.keyHint("b", "browse")
+            + "&nbsp;&nbsp;" + footer.keyHint("esc", "back")
       color: footer.dim
       font.family: footer.fontFamily
       font.pixelSize: Style.font.caption

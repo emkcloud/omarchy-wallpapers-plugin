@@ -333,6 +333,17 @@ theme_installed_in_omarchy() {
     || -d "${OMARCHY_PATH:-/usr/share/omarchy}/themes/$theme" ]]
 }
 
+# Wallpapers/default actions are read-only for a theme Omarchy does not have
+# installed: refusing here keeps stale UI or direct CLI calls from writing files
+# for a missing theme or changing the current theme's background.
+require_installed_theme() {
+  local theme="$1"
+  theme_installed_in_omarchy "$theme" || {
+    echo "Theme '$theme' is not installed in Omarchy. Install it first." >&2
+    return 1
+  }
+}
+
 # Case-insensitive exact match on id/name/code/filename, then substring on name.
 # Uses bash's `${v,,}` instead of `printf | tr`: the catalogs have hundreds of
 # rows and a subshell per field made install/remove spin for seconds.
@@ -748,6 +759,7 @@ cmd_remove() {
   local theme="$1"
   shift
   require_safe_theme "$theme" || return 1
+  require_installed_theme "$theme" || return 1
   # `--collection <name>` removes a single collection; any other argument is a
   # manual selector (id/name/code/filename), same matching as `cmd_install`.
   local collection=""
@@ -832,6 +844,7 @@ cmd_set_default() {
     [[ $arg == --installed-only ]] && installed_only=1
   done
   require_safe_theme "$theme" || return 1
+  require_installed_theme "$theme" || return 1
   if ! is_allowed_image "$filename"; then
     echo "Refusing '$filename': not an allowed image (webp/jpg/jpeg/png)." >&2
     return 1
@@ -885,6 +898,7 @@ cmd_set_default() {
 cmd_unset_default() {
   local theme="$1" filename="$2"
   require_safe_theme "$theme" || return 1
+  require_installed_theme "$theme" || return 1
   local path="$DEST_BASE/$theme/$filename"
   [[ "$(readlink -f "$STATE_BG" 2>/dev/null)" == "$path" ]] || return 0
   local f fallback="" dir
