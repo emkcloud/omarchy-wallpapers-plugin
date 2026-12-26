@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../components"
 import "../js/Model.js" as Model
@@ -30,7 +31,7 @@ PanelHero {
   property int favorites: 0
   property bool storageLimitReached: false
   property string storageLimitReason: ""
-  property color accent: Color.accent
+  property color accent: Commons.Color.accent
 
   signal refreshRequested()
   signal backRequested()

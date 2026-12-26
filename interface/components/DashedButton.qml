@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 
 // Dashed-outline action button (the "+ Add remote source" treatment): a dotted
 // rounded border with a centred caption. Rectangle borders cannot dash, so the
@@ -9,8 +10,8 @@ Item {
   id: root
 
   property string text: ""
-  property color foreground: Color.foreground
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.menuFamily
   property bool active: false
 

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../components"
 
@@ -15,9 +16,9 @@ Column {
   id: footer
 
   property string view: "themes"
-  property color foreground: Color.foreground
-  property color accent: Color.accent
-  property color urgent: Color.urgent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
+  property color urgent: Commons.Color.urgent
   property color statusInstalled: accent
   property string fontFamily: Style.font.menuFamily
 
@@ -372,7 +373,7 @@ Column {
       }
 
       // Same label and theme-red tint as the themes screen's Uninstall;
-      // `Color.urgent` is the theme's red (color1), not a fixed danger. The
+      // `Commons.Color.urgent` is the theme's red (color1), not a fixed danger. The
       // border is forced to urgent too (the kit's normal border would use
       // `foreground` at a low alpha).
       Button {

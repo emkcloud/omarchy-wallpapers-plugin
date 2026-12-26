@@ -476,7 +476,7 @@ Item {
       Math.min(width - Style.space(120), Style.space(470))
 
     // Card color captured once at creation (theme colors are already loaded
-    // then), never a live binding: Color.* recomputes while the theme file
+    // then), never a live binding: Commons.Color.* recomputes while the theme file
     // streams in, which would flash the box from transparent to colored.
     // Alpha is forced to 1 so the card is always opaque.
     property color cardColor: "transparent"

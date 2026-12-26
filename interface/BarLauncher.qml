@@ -10,15 +10,19 @@ BarWidget {
 
   readonly property bool dev: String(root.moduleName).indexOf("-developer") !== -1
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // Vertical bars are narrow (barSize wide): drop the horizontal margin and
+  // let the button take its natural glyph height instead of the bar height.
+  readonly property real buttonMargin: root.vertical ? 0 : 7.5
+
+  implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
   WidgetButton {
     id: button
     anchors.fill: parent
     bar: root.bar
     text: root.dev ? "󰒓" : "󰸌"
-    horizontalMargin: 7.5
+    horizontalMargin: root.buttonMargin
     tooltipText: root.dev ? "Wallpaper manager (dev)" : "Wallpaper manager"
     onPressed: function(button) {
       if (!root.bar || !root.bar.shell) return

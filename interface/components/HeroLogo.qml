@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // emkcloud brand mark, same size slot as the nerd-font glyph it replaces
 // (`Style.font.displayLarge`) and rounded like every other image here. The
@@ -9,7 +10,7 @@ Item {
 
   property string glyph: ""
   property url source: ""
-  property color foreground: Color.menu.text
+  property color foreground: Commons.Color.menu.text
   property string fontFamily: Style.font.menuFamily
 
   readonly property bool ready: heroLogoImage.status === Image.Ready

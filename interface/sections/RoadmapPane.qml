@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../components"
 
@@ -10,8 +11,8 @@ Item {
   id: roadmapPane
 
   property var roadmap: ({ title: "Roadmap", subtitle: "", items: [] })
-  property color foreground: Color.foreground
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.menuFamily
   // Label + visibility of the pinned feature action. Hidden when the label is
   // empty, so Setup can show just the roadmap.

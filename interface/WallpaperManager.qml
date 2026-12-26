@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "views"
 import "sections"
@@ -477,18 +478,18 @@ Item {
 
   // ---- theme tokens ---------------------------------------------------------
   // Overlay chrome follows the first-party overlays (menu / clipboard /
-  // emojis): a single flat `Color.menu.*` surface, no per-region fills, and
+  // emojis): a single flat `Commons.Color.menu.*` surface, no per-region fills, and
   // borders built from the theme spec so Hyprland gradients survive.
-  readonly property color foreground: Color.menu.text
-  readonly property color background: Color.menu.background
-  readonly property color accent: Color.accent
-  readonly property color urgent: Color.urgent
-  readonly property color scrim: Color.menu.scrim
-  readonly property color dim: Qt.darker(Color.menu.text, 1.4)
+  readonly property color foreground: Commons.Color.menu.text
+  readonly property color background: Commons.Color.menu.background
+  readonly property color accent: Commons.Color.accent
+  readonly property color urgent: Commons.Color.urgent
+  readonly property color scrim: Commons.Color.menu.scrim
+  readonly property color dim: Qt.darker(Commons.Color.menu.text, 1.4)
   // Border follows the same theme token as the bar flyouts/OSD
   // (`popups.border` -> the Hyprland active border), so the card outline is
   // theme-dynamic instead of the flat menu foreground.
-  readonly property var borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
+  readonly property var borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
 
   readonly property int contentMargin: Style.spacing.panelPadding
   readonly property int contentSpacing: Style.spacing.md
@@ -886,7 +887,7 @@ Item {
     return { "wallpapers": wallpapers, "installed": installed, "favorites": favorites }
   }
 
-  // Status colors follow the Omarchy theme accent (Color.accent) instead of a
+  // Status colors follow the Omarchy theme accent (Commons.Color.accent) instead of a
   // fixed brand color, so they adapt to the active theme. Installed reads at
   // full accent, installing/partial at a dimmer tint, available stays neutral.
   readonly property color statusInstalled: root.accent
