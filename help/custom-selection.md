@@ -28,8 +28,11 @@ for **Favorites**. Caps from Setup apply.
 ## Default wallpaper switch
 
 **Set a random wallpaper as default when done** picks one of the wallpapers the
-install just put on disk and makes it the default. It is on by default and
-saved with the other settings. `Tab` moves between the cards and the switch.
+install just put on disk and makes it that theme's default. It is on by default
+and saved with the other settings. On the running theme it changes the live
+background; on another theme it is remembered for when you switch to it and
+never activates that theme by itself (use **Apply theme** for that). `Tab` moves
+between the cards and the switch.
 
 ## Browse
 

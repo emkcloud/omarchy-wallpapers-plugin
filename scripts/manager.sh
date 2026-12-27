@@ -143,9 +143,9 @@ Commands:
   random-install <theme> [count]    Install <count> (default 5) random wallpapers
   remove <theme> [selector...]      Remove all wallpapers, or every one matching a selector
   remove <theme> --collection <name>   Remove one collection
-  set-default <theme> <filename> <url> [--installed-only]  Download if needed + set as current background (--installed-only: skip when the file is not already on disk)
-  unset-default <theme> <filename>  Clear it as background, back to the theme default
-  random-default <theme>            Set a random wallpaper of the theme as current background
+  set-default <theme> <filename> <url> [--installed-only]  Download if needed + make it the theme default (live only on the running theme; --installed-only: skip when the file is not already on disk)
+  unset-default <theme> <filename>  Clear that theme's default (live only on the running theme)
+  random-default <theme>            Make a random wallpaper of the theme its default (live only on the running theme)
   apply-theme <theme> [filename]    Switch Omarchy to <theme> and set its wallpaper
   rotate [--all] [--random]         Set the next wallpaper of the current theme (--all: include theme backgrounds; --random: shuffled, no repeats until every one is shown)
   resume <theme> [filename]         Re-apply the theme's last wallpaper without advancing (fallback: the stored default, if installed)
@@ -884,9 +884,11 @@ cmd_set_default() {
   write_theme_bg_state "$theme" "$path"
   local current_theme
   current_theme="$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)"
-  if (( ! installed_only )) && [[ $current_theme != "$theme" ]] && theme_installed_in_omarchy "$theme"; then
-    omarchy-theme-set "$theme" </dev/null >/dev/null 2>&1
-  else
+  # Setting a default only chooses a background: it never switches the active
+  # theme (Apply theme is the explicit switch path and theme-set hooks do not
+  # run here). On another theme the state file and rotation cursor remember the
+  # choice; only the running theme updates the live background.
+  if [[ $current_theme == "$theme" ]]; then
     omarchy-theme-bg-set "$path"
   fi
   # A downloaded default is a new file the native picker has to thumbnail.
@@ -900,6 +902,20 @@ cmd_unset_default() {
   require_safe_theme "$theme" || return 1
   require_installed_theme "$theme" || return 1
   local path="$DEST_BASE/$theme/$filename"
+  local state_file="$THEME_BG_STATE_DIR/$theme"
+  local current_theme
+  current_theme="$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)"
+  if [[ $current_theme != "$theme" ]]; then
+    # Not the running theme: only clear the remembered per-theme background
+    # state; never touch the live background or switch themes.
+    local remembered
+    remembered="$(cat "$state_file" 2>/dev/null || true)"
+    if [[ -n $remembered ]] \
+      && [[ "$(readlink -f "$remembered" 2>/dev/null || printf '%s' "$remembered")" == "$path" ]]; then
+      rm -f -- "$state_file"
+    fi
+    return 0
+  fi
   [[ "$(readlink -f "$STATE_BG" 2>/dev/null)" == "$path" ]] || return 0
   local f fallback="" dir
   for dir in \

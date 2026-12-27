@@ -816,7 +816,7 @@ Item {
     if (cmd === "remove") return "Removing…"
     if (cmd === "uninstall-default") return "Clearing default…"
     if (cmd === "set-default" && (!item || String(item.installed) === "1"))
-      return browsingActiveTheme ? "Setting default…" : "Applying theme…"
+      return "Setting default…"
     if (item) {
       var size = Model.formatSize(item.sizeBytes)
       return size !== "" ? "Downloading " + size + "…" : "Downloading…"
@@ -1516,10 +1516,10 @@ Item {
     }
   }
 
-  // End-of-install random default (the custom screen's switch). Only the
-  // configured theme is touched: the file is installed if missing, the theme is
-  // switched to via `set-default` when it is not running, and the pick becomes
-  // its default — exactly like `actionToggleDefault`.
+  // End-of-install random default (the custom screen's switch): a wallpaper-only
+  // preference. On the running theme it sets the live background; on another
+  // theme it remembers the pick for that theme without switching the active
+  // theme or running theme-set hooks (Apply theme is the explicit switch path).
   function applyCustomRandomDefault(theme) {
     if (theme === "" || customCatalogItems.length === 0 || !customThemePresent) return
     // Pick among the wallpapers already installed for this theme, not the whole
@@ -1540,7 +1540,7 @@ Item {
     busy = true
     setStatus(customThemeIsActive
       ? "Setting a random default for " + Model.ucfirst(theme) + "…"
-      : "Applying " + Model.ucfirst(theme) + "…")
+      : "Default for " + Model.ucfirst(theme) + " set — applies when you switch to it")
     runAction(["set-default", theme, item.filename, item.url])
   }
 
@@ -2497,26 +2497,41 @@ Item {
     runAction(["remove", themeName, item.filename])
   }
 
-  // `d` / double click: a switch. Not the default → set it (manager.sh installs
-  // the file first if missing and switches Omarchy to the theme if another theme
-  // is currently running); already the live default → clear it back to the
-  // theme's own background.
+  // `d` / double click: a background-only switch. On the running theme it
+  // toggles the live default; on any other installed theme it remembers the
+  // choice for that theme (and syncs its background state) without switching
+  // the active theme or changing the current background.
   function actionToggleDefault() {
     if (actionRunning || !currentThemePresent) return
     var item = currentItem()
     if (!item) return
-    if (browsingActiveTheme && String(item.isDefault) === "1") {
+    if (browsingActiveTheme) {
+      busy = true
+      if (String(item.isDefault) === "1") {
+        settings.clearThemeDefault(themeName)
+        setStatus("Clearing default: " + item.name + "…")
+        runAction(["unset-default", themeName, item.filename])
+      } else {
+        settings.setThemeDefault(themeName, item.filename, imageRelativePath(item.url))
+        setStatus("Setting default: " + item.name + "…")
+        runAction(["set-default", themeName, item.filename, item.url])
+      }
+      return
+    }
+    // Another theme: remember the pick, sync its state file and leave the
+    // active desktop alone. The same key clears a remembered default.
+    var remembered = settings.themeDefault(themeName)
+    if (remembered && String(remembered.filename) === String(item.filename)) {
       busy = true
       settings.clearThemeDefault(themeName)
-      setStatus("Clearing default: " + item.name + "…")
+      setStatus("Default cleared for " + Model.ucfirst(themeName))
       runAction(["unset-default", themeName, item.filename])
       return
     }
     busy = true
     settings.setThemeDefault(themeName, item.filename, imageRelativePath(item.url))
-    setStatus(browsingActiveTheme
-      ? "Setting default: " + item.name + "…"
-      : "Applying " + Model.ucfirst(themeName) + "…")
+    setStatus("Default for " + Model.ucfirst(themeName)
+      + " set — applies when you switch to it")
     runAction(["set-default", themeName, item.filename, item.url])
   }
 

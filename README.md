@@ -110,9 +110,9 @@ tab-separated records on stdout that the QML parses into list models.
   with its wallpapers.
 - **Install / Remove** — files are downloaded atomically and verified with
   `sha256`.
-- **Set default** — downloads the file first if needed, synchronises Omarchy's
-  per-theme background state, calls `omarchy-theme-bg-set` on the running theme
-  or `omarchy-theme-set` to switch to another installed theme.
+- **Set default** — downloads the file first if needed and sets the live
+  background only on the running theme; on another theme it remembers the pick
+  for that theme without switching themes.
 - **Versioned CDN snapshot** — wallpapers come from a versioned CloudFront base.
 - **Caches** — the dataset and the big images are stored in
   `~/.cache/omarchy/<plugin-id>/`.

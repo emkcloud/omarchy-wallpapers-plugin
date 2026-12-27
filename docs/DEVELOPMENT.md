@@ -260,10 +260,14 @@ On `actionProc.onExited`:
   **before** `actionRunning` is cleared, so the spinner never blinks.
 - A custom action chains the random default **only if it completed**; a
   cancelled one shows "Stopping…" and leaves the user on the screen.
-- Theme switching (`apply-theme`, or `set-default` on another installed theme)
-  writes `~/.local/state/omarchy/theme-backgrounds/<theme>` and calls
-  `omarchy-theme-set`, so the native switcher restores the chosen wallpaper;
-  rotate, resume and unset-default keep that state file in sync too.
+- **Theme switching** is explicit: only `apply-theme` (Apply theme / `t`) writes
+  `~/.local/state/omarchy/theme-backgrounds/<theme>` and calls
+  `omarchy-theme-set`, so the native switcher restores the chosen wallpaper.
+  `set-default` / the random-default preference only choose a background: they
+  download if needed, remember/sync the theme's state, and touch the live
+  background only when that theme is already running — they never switch the
+  active theme or trigger theme-set hooks. Rotate, resume and unset-default keep
+  that state file in sync too.
 
 ### Overlay captions
 

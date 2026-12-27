@@ -13,10 +13,12 @@ current theme, including the plugin ones, so the two collections stay in sync.
 ## 2. The `d` key in the plugin
 
 Open a theme's wallpaper grid, or a single wallpaper in the preview, and press
-**d** on the one you want. The file is installed first when needed, the theme is
-activated in Omarchy if another theme is currently running, and the image is set
-as the theme default; pressing **d** again on the active default clears it,
-falling back to the theme's own background.
+**d** on the one you want. The file is installed first when needed. On the
+running theme the image becomes its live default; on another installed theme it
+is remembered for that theme and applies when you switch to it, without changing
+the active theme or current background. Pressing **d** again clears the default,
+falling back to the theme's own background. Use **Apply theme** (`t` on the
+Themes screen) when you want to switch the active theme explicitly.
 
 ## 3. Automatic rotation
 

@@ -120,7 +120,7 @@ report the rest.
 - [ ] `Select all` / `Clear` fill and empty the selection; `Select all` respects the active filter.
 - [ ] Install / Uninstall act on the checks when any are set, else on the cursor tile.
 - [ ] The footer progress bar updates while installing/removing.
-- [ ] `Enter` / click opens the preview; `u` / Del removes; `d` sets default and switches Omarchy to that theme if another one is running; `r` refreshes; Back returns to themes.
+- [ ] `Enter` / click opens the preview; `u` / Del removes; `d` sets default (on another theme remembers it without switching theme); `r` refreshes; Back returns to themes.
 
 **D. Preview**
 
@@ -128,7 +128,7 @@ report the rest.
 - [ ] `h/l/j/k` or arrows walk the wallpapers; the filmstrip follows the selection.
 - [ ] Navigating never shows a blank frame (previous image stays until the next is ready).
 - [ ] Install is disabled when already installed and Uninstall when not; the state dot shows top-right.
-- [ ] `Enter` installs; `u` uninstalls (urgent tint); `d` / double-click toggles the default (`DEFAULT` pill) and switches Omarchy to that theme when it is not the running one.
+- [ ] `Enter` installs; `u` uninstalls (urgent tint); `d` / double-click toggles the default (`DEFAULT` pill); on a theme that is not the running one it remembers the choice without switching the active theme or background.
 - [ ] `Download` opens `omarchy-file-select` (overlay hides), and the file is saved (numeric suffix on a name collision).
 - [ ] `Esc` returns to the grid; while an action runs only `Esc` (stops it) works and the running overlay is up.
 
@@ -147,7 +147,7 @@ report the rest.
 - [ ] Automatic rotation runs on the timer once enabled; "Rotate now" changes the background even with the switch off.
 - [ ] Sequential rotation resumes where it left off: switch to another Omarchy theme and back, and the next tick advances from the last file instead of jumping to the first.
 - [ ] Random rotation never repeats a wallpaper until the whole pool has been shown, then starts a new cycle (the current one is not repeated at the cycle boundary).
-- [ ] A default chosen on a theme that is *not* the running one switches Omarchy to that theme and sets the image as its live default; pressing `d` again on the live default clears it.
+- [ ] A default chosen on a theme that is *not* the running one is remembered and its per-theme background state synced, **without activating that theme or changing the current background**; pressing `d` again clears it. Only **Apply theme** switches the active theme.
 - [ ] Switching theme from the native Omarchy menu restores the plugin's remembered default or last rotated wallpaper (via `~/.local/state/omarchy/theme-backgrounds/`).
 
 **G. Custom install**
@@ -160,7 +160,7 @@ report the rest.
 - [ ] `s` / `?` from the custom screen open Setup / Help, and `Esc` / Back there return to the custom screen (not the theme list).
 - [ ] `Full collection` / a collection / `Shuffle` run the install with the running overlay; Esc cancels.
 - [ ] A collection install names the **collection** in the caption (`Downloading 250 wallpapers…`), while the footer bar stays **theme-wide** (`NAME · N/500`, climbing as the theme fills up).
-- [ ] With the switch on, an install (finished or stopped with Esc) also sets a random default **of the configured theme only**, switching to it and applying the live background when it is not running; the switch state survives close/reopen.
+- [ ] With the switch on, an install (finished or stopped with Esc) also sets a random default **of the configured theme only** — live background when it is the running theme, otherwise remembered per theme with its background state synced and **no active-theme switch or theme-set hook**; the switch state survives close/reopen.
 - [ ] Card counts (`N installed`) refresh on their own after an install, including when stopped with Esc (no need to leave and re-enter).
 - [ ] `Select only` lands on the wallpapers grid of that theme; `Esc` there returns to the custom screen with its state (not to the theme list), while entering a theme from the list returns to the list.
 - [ ] `Refresh` reloads the custom catalog.
